@@ -18,6 +18,8 @@ import org.mockito.MockedStatic;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.paykesho.clientportal.clients.repository.ClientBalanceRepository;
 import org.paykesho.clientportal.clients.repository.ClientRepository;
+import org.paykesho.clientportal.clients.repository.EmployeeRecordRepository;
+import org.commons.entity.organization.Organization;
 import org.paykesho.clientportal.kyc.RegistrationKycForm;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.test.util.ReflectionTestUtils;
@@ -41,6 +43,9 @@ class ClientServiceTest extends BaseUnitTest {
 
     @Mock
     private ClientRepository clientRepository;
+
+    @Mock
+    private EmployeeRecordRepository employeeRecordRepository;
 
     @Mock(lenient = true)
     private ClientBalanceRepository clientBalanceRepository;
@@ -110,6 +115,20 @@ class ClientServiceTest extends BaseUnitTest {
         assertThat(ClientService.nameCandidates(kyc)).containsExactly("Mary Chanda Banda", "Mary Banda");
         kyc.setMiddleName(null);
         assertThat(ClientService.nameCandidates(kyc)).containsExactly("Mary Banda");
+    }
+
+    @Test
+    @DisplayName("Existing NRC is classified as a duplicate even when other submitted fields differ")
+    void testCheckClientStatus_ExistingNrcIsDuplicate() {
+        Organization organization = mock(Organization.class);
+        when(clientRepository.existsByNrc("999999/99/1")).thenReturn(true);
+
+        String result = clientService.checkClientStatus(
+                "Different Name", "999999/99/1", "different-tpin", "different-man", organization);
+
+        assertThat(result).isEqualTo("Duplicated");
+        verify(clientRepository).existsByNrc("999999/99/1");
+        verifyNoInteractions(employeeRecordRepository);
     }
 
     @Test

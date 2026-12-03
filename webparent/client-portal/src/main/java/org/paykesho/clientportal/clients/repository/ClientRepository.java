@@ -38,6 +38,8 @@ public interface ClientRepository extends CrudRepository<Client, Integer> {
     @Query("select c from Client c where c.code = ?1")
     public Client findByCode(String code);
 
+    boolean existsByNrc(String nrc);
+
     boolean existsByNrcAndTpinAndManNumberAndOrganization(String nrc, String tpin, String manNumber, Organization organization);
 
     // UUID-based methods

@@ -549,7 +549,9 @@ public class ClientService {
             log.debug("Checking employee eligibility for organization ID: {}", organization.getId());
             String resp = "";
 
-            boolean clientExists = clientRepository.existsByNrcAndTpinAndManNumberAndOrganization(nrc, tpin, manNumber, organization);
+            // NRC is globally unique on clients; an existing account must be reported as a duplicate
+            // even when another submitted field differs, rather than as a staff-list mismatch.
+            boolean clientExists = clientRepository.existsByNrc(nrc);
             if (clientExists) {
                 resp = "Duplicated";
                 log.debug("Client status: Duplicated");
