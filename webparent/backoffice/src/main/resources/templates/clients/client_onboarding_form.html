@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="fragments/fragments :: page_head('Create Salaried Client','none')"></head>
+<body>
+<div class="wrapper">
+    <nav th:replace="fragments/fragments :: sidebarMenu"></nav>
+    <div class="main">
+        <nav th:replace="fragments/fragments :: topbar"></nav>
+        <main class="content">
+            <div class="container-fluid p-0">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h3>Create Salaried Client</h3>
+                    <a class="btn btn-outline-secondary" th:href="@{/clients}">Back to clients</a>
+                </div>
+                <div class="alert alert-danger" role="alert" th:if="${error}" th:text="${error}"></div>
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="card-title mb-0">Employee and invitation details</h5>
+                        <p class="text-muted mb-0">The employee must match the selected employer's staff list. Their account remains inactive until KYC approval.</p>
+                    </div>
+                    <div class="card-body">
+                        <form method="post" th:action="@{/clients/create}" th:object="${form}">
+                            <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+                            <div class="row g-3">
+                                <div class="col-md-6">
+                                    <label class="form-label" for="organizationId">Employer</label>
+                                    <select class="form-select" id="organizationId" required th:field="*{organizationId}">
+                                        <option value="">Select employer</option>
+                                        <option th:each="org : ${organizationList}" th:value="${org.id}" th:text="${org.name}"></option>
+                                    </select>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label" for="employeeName">Name on employer staff list</label>
+                                    <input class="form-control" id="employeeName" required maxlength="245" th:field="*{employeeName}"/>
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="form-label" for="nrc">NRC</label>
+                                    <input class="form-control" id="nrc" required placeholder="123456/78/9" th:field="*{nrc}"/>
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="form-label" for="tpin">TPIN</label>
+                                    <input class="form-control" id="tpin" required inputmode="numeric" maxlength="10" th:field="*{tpin}"/>
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="form-label" for="manNumber">Employee / MAN number</label>
+                                    <input class="form-control" id="manNumber" required maxlength="20" th:field="*{manNumber}"/>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label" for="email">Employee email</label>
+                                    <input class="form-control" id="email" type="email" required maxlength="45" th:field="*{email}"/>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label" for="phoneNumber">Mobile number</label>
+                                    <input class="form-control" id="phoneNumber" required inputmode="numeric" maxlength="10" placeholder="097XXXXXXX" th:field="*{phoneNumber}"/>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label" for="clientIncome">Monthly income (ZMW)</label>
+                                    <input class="form-control" id="clientIncome" type="number" min="0.01" step="0.01" required th:field="*{clientIncome}"/>
+                                </div>
+                            </div>
+                            <div class="alert alert-info mt-4 mb-3">
+                                The employee will receive an email invitation valid for 48 hours. They will complete their residential address, upload their NRC front and back and latest payslip, and set their own password. No account is activated at this stage.
+                            </div>
+                            <button class="btn btn-primary" type="submit">Create account and send invitation</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+<footer th:replace="fragments/fragments :: js_code"></footer>
+</body>
+</html>
