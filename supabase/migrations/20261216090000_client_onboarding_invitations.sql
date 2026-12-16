@@ -3,7 +3,7 @@
 create table app.client_onboarding_invitations (
   id bigint generated always as identity primary key,
   client_id integer not null references app.clients(id),
-  token_hash char(64) not null unique,
+  token_hash varchar(64) not null unique,
   expires_at timestamptz not null,
   consumed_at timestamptz,
   created_at timestamptz not null default now()
