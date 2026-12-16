@@ -65,8 +65,8 @@ public class ClientOnboardingService {
         if (applications.findFirstByClient_IdOrderBySubmittedAtDesc(invitation.getClient().getId()).isPresent()) {
             throw new RegistrationRejectedException("A KYC application has already been submitted for this account.");
         }
-        if (password == null || password.length() < 12 || password.length() > 72) {
-            throw new RegistrationRejectedException("Choose a password between 12 and 72 characters.");
+        if (password == null || password.length() < 12 || password.getBytes(StandardCharsets.UTF_8).length > 72) {
+            throw new RegistrationRejectedException("Choose a password of at least 12 characters and no more than 72 UTF-8 bytes.");
         }
 
         Client client = invitation.getClient();
