@@ -21,6 +21,9 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
+import javax.validation.ConstraintViolation;
+import javax.validation.Validator;
+import java.util.Set;
 
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
@@ -38,6 +41,7 @@ public class ClientOnboardingService {
     private final FileUploadService fileUploads;
     private final PasswordEncoder passwordEncoder;
     private final NotificationClient notifications;
+    private final Validator validator;
 
     @Transactional(readOnly = true)
     public boolean isInvitationValid(String token) {
@@ -90,6 +94,10 @@ public class ClientOnboardingService {
             SecurityValidator.validateAndSanitizeClient(client);
         } catch (SecurityException e) {
             throw new RegistrationRejectedException("Invalid information was detected. Please check your details.");
+        }
+        Set<ConstraintViolation<Client>> violations = validator.validate(client);
+        if (!violations.isEmpty()) {
+            throw new RegistrationRejectedException(violations.iterator().next().getMessage() + ".");
         }
         applications.saveAndFlush(newApplication(client, first, middle, last, house, road, area));
 
