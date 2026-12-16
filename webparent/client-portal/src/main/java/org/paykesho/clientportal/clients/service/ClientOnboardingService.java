@@ -53,7 +53,7 @@ public class ClientOnboardingService {
         if (token == null || token.length() < 32 || token.length() > 100) {
             throw new RegistrationRejectedException("This invitation link is invalid or has expired. Please contact PayKesho.");
         }
-        ClientOnboardingInvitation invitation = invitations.findByTokenHash(sha256(token))
+        ClientOnboardingInvitation invitation = invitations.findByTokenHashForUpdate(sha256(token))
                 .orElseThrow(() -> new RegistrationRejectedException("This invitation link is invalid or has expired. Please contact PayKesho."));
         if (!invitation.isUsable(Instant.now()) || invitation.getClient().isEnabled()) {
             throw new RegistrationRejectedException("This invitation link is invalid, expired or already used. Please contact PayKesho.");
