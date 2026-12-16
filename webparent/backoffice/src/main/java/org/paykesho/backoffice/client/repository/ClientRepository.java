@@ -55,6 +55,8 @@ public interface ClientRepository extends SearchRepository<Client, Integer> {
 
     Client findByEmailAndOrganization(String email, Organization organization);
 
+    boolean existsByNrcAndTpinAndManNumberAndOrganization(String nrc, String tpin, String manNumber, Organization organization);
+
     // UUID-based methods for secure URL access
     Optional<Client> findByUuid(String uuid);
     
