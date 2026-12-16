@@ -6,6 +6,10 @@ import org.commons.entity.settings.Setting;
 import org.commons.utils.PaykeshoError;
 import org.paykesho.backoffice.client.enums.Constants;
 import org.paykesho.backoffice.client.service.ClientService;
+import org.paykesho.backoffice.client.service.ClientOnboardingService;
+import org.paykesho.backoffice.client.dto.ClientOnboardingForm;
+import org.paykesho.backoffice.organizations.repository.OrganizationRepository;
+import org.springframework.validation.BindingResult;
 import org.paykesho.backoffice.kyc.KycReviewService;
 import org.paykesho.backoffice.settings.service.SettingService;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -31,6 +35,47 @@ public class ClientController {
     private SettingService settingService;
     @Autowired
     private KycReviewService kycReviewService;
+    @Autowired
+    private ClientOnboardingService onboardingService;
+    @Autowired
+    private OrganizationRepository organizationRepository;
+
+    @GetMapping("/create")
+    public String showCreateClient(Model model) {
+        model.addAttribute("form", new ClientOnboardingForm());
+        model.addAttribute("organizationList", organizationRepository.findOrganizationTypesEnabled(true));
+        model.addAttribute("pageTitle", "Create Salaried Client");
+        return "clients/client_onboarding_form";
+    }
+
+    @PostMapping("/create")
+    public String createClient(@Valid @org.springframework.web.bind.annotation.ModelAttribute("form") ClientOnboardingForm form,
+                               BindingResult bindingResult, Model model,
+                               RedirectAttributes redirectAttributes, HttpServletRequest request) {
+        if (bindingResult.hasErrors()) {
+            model.addAttribute("organizationList", organizationRepository.findOrganizationTypesEnabled(true));
+            model.addAttribute("pageTitle", "Create Salaried Client");
+            model.addAttribute("error", "Please correct the highlighted details and try again.");
+            return "clients/client_onboarding_form";
+        }
+        try {
+            String requestUrl = request.getRequestURL().toString();
+            String origin = requestUrl.substring(0, requestUrl.length() - request.getRequestURI().length());
+            onboardingService.createInvitation(form, origin + "/clients/onboarding");
+            redirectAttributes.addFlashAttribute(Constants.MESSAGE,
+                    "Client account created. A secure KYC completion invitation has been queued by email.");
+            return Constants.REDIRECT_CUSTOMERS;
+        } catch (Exception ex) {
+            org.slf4j.LoggerFactory.getLogger(ClientController.class)
+                    .warn("Administrator client onboarding failed: {}", ex.getClass().getSimpleName());
+            model.addAttribute("organizationList", organizationRepository.findOrganizationTypesEnabled(true));
+            model.addAttribute("pageTitle", "Create Salaried Client");
+            model.addAttribute("error", ex.getMessage() == null
+                    ? "Could not create the client account. Please check the details and try again."
+                    : ex.getMessage());
+            return "clients/client_onboarding_form";
+        }
+    }
 
     @GetMapping("")
     public String showClients(Model model, HttpServletRequest request) {
