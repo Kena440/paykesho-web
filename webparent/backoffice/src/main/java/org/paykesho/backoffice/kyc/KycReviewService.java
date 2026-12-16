@@ -34,6 +34,7 @@ public class KycReviewService {
     public static final Set<KycStatus> DECIDED = EnumSet.of(KycStatus.APPROVED, KycStatus.REJECTED);
 
     private final KycApplicationRepository applications;
+    private final ClientOnboardingInvitationRepository invitations;
     private final KycDocumentRepository documents;
     private final ClientRepository clients;
     private final EmployeeRecordRepository employeeRecords;
@@ -42,8 +43,10 @@ public class KycReviewService {
 
     public KycReviewService(KycApplicationRepository applications, KycDocumentRepository documents,
                             ClientRepository clients, EmployeeRecordRepository employeeRecords,
-                            PaykeshoReferenceService references, NotificationClient notificationClient) {
+                            PaykeshoReferenceService references, NotificationClient notificationClient,
+                            ClientOnboardingInvitationRepository invitations) {
         this.applications = applications;
+        this.invitations = invitations;
         this.documents = documents;
         this.clients = clients;
         this.employeeRecords = employeeRecords;
@@ -87,9 +90,9 @@ public class KycReviewService {
     /** True while the latest application for this client is not approved (used to guard manual enabling). */
     @Transactional(readOnly = true)
     public boolean blocksActivation(Integer clientId) {
-        return applications.findFirstByClient_IdOrderBySubmittedAtDesc(clientId)
-                .map(a -> a.getStatus() != KycStatus.APPROVED)
-                .orElse(false);
+        Optional<ClientKycApplication> latest = applications.findFirstByClient_IdOrderBySubmittedAtDesc(clientId);
+        if (latest.isPresent()) return latest.get().getStatus() != KycStatus.APPROVED;
+        return invitations.existsByClient_Id(clientId);
     }
 
     public ClientKycApplication markUnderReview(Long id, Integer reviewerId) throws PaykeshoError {
