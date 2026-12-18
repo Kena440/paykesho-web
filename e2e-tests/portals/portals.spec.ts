@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { portals, signIn, watchServerErrors } from './helpers';
+import { backOffice, portals, signIn, watchServerErrors } from './helpers';
 
 // Portal integration suite: every portal runs behind one origin (the Worker in
 // production, scripts/portal-router.mjs in CI) and shares one database.
