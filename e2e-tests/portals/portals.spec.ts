@@ -105,10 +105,10 @@ test('an Admin can create another Admin account and the new account can sign in'
   await page.locator('#last_name').fill('Administrator');
   await page.locator('#email').fill(email);
   await page.locator('input[name="password"]').fill(password);
-  const adminRole = page.locator('label').filter({ hasText: /^Admin\\s*-/ }).locator('input[name="roles"]');
+  const adminRole = page.locator('label').filter({ hasText: 'Admin - Administrator' }).locator('input[name="roles"]');
   await adminRole.check();
   await page.locator('form[action$="/users/save"] button[type="submit"]').click();
-  await page.waitForURL(/\\/admin\\/users$/);
+  await page.waitForURL((url) => url.pathname === '/admin/users');
   await expect(page.locator('body')).toContainText(email);
 
   await page.context().clearCookies();
