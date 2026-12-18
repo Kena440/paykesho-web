@@ -13,6 +13,7 @@ import org.springframework.validation.BindingResult;
 import org.paykesho.backoffice.kyc.KycReviewService;
 import org.paykesho.backoffice.settings.service.SettingService;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -39,6 +40,8 @@ public class ClientController {
     private ClientOnboardingService onboardingService;
     @Autowired
     private OrganizationRepository organizationRepository;
+    @Value("${client.portal.base-url:}")
+    private String clientPortalBaseUrl;
 
     @GetMapping("/create")
     public String showCreateClient(Model model) {
@@ -60,8 +63,13 @@ public class ClientController {
         }
         try {
             String requestUrl = request.getRequestURL().toString();
-            String origin = requestUrl.substring(0, requestUrl.length() - request.getRequestURI().length());
-            onboardingService.createInvitation(form, origin + "/clients/onboarding");
+            String requestOrigin = requestUrl.substring(0, requestUrl.length() - request.getRequestURI().length());
+            // The Worker mounts all portals on one public host. Use an explicit
+            // client-portal origin when deployments split hosts; otherwise retain
+            // the forwarded public origin (never an internal container address).
+            String portalOrigin = clientPortalBaseUrl == null || clientPortalBaseUrl.trim().isEmpty()
+                    ? requestOrigin : clientPortalBaseUrl.trim().replaceAll("/+$", "");
+            onboardingService.createInvitation(form, portalOrigin + "/clients/onboarding");
             redirectAttributes.addFlashAttribute(Constants.MESSAGE,
                     "Client account created. A secure KYC completion invitation has been queued by email.");
             return Constants.REDIRECT_CUSTOMERS;
