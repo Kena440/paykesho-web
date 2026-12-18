@@ -17,19 +17,19 @@ public class ClientOnboardingInvitation {
     private Long id;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "client_id", nullable = false)
+    @JoinColumn(name = "client_id", nullable = false, unique = true)
     private Client client;
 
     @Column(name = "token_hash", length = 64, nullable = false, unique = true)
     private String tokenHash;
 
-    @Column(name = "expires_at", nullable = false)
+    @Column(name = "expires_at", nullable = false, columnDefinition = "timestamptz")
     private Instant expiresAt;
 
-    @Column(name = "consumed_at")
+    @Column(name = "consumed_at", columnDefinition = "timestamptz")
     private Instant consumedAt;
 
-    @Column(name = "created_at", nullable = false)
+    @Column(name = "created_at", nullable = false, columnDefinition = "timestamptz")
     private Instant createdAt;
 
     @PrePersist
