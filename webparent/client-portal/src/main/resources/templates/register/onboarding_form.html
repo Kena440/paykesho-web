@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="fragments/fragments :: page_head('Complete PayKesho Registration','none')"></head>
+<body>
+<div class="container py-4" style="max-width: 850px;">
+    <div class="text-center mb-4">
+        <h2>Complete your PayKesho registration</h2>
+        <p class="text-muted">Confirm your details, upload your documents and create your password.</p>
+    </div>
+    <div class="alert alert-danger" role="alert" th:if="${errorMessage}" th:text="${errorMessage}"></div>
+    <div class="card shadow-sm">
+        <div class="card-body p-4">
+            <form method="post" enctype="multipart/form-data" th:action="@{/clients/onboarding}" th:object="${kyc}">
+                <input type="hidden" name="token" th:value="${token}"/>
+                <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+                <h5 class="mb-3">Personal details</h5>
+                <div class="row g-3">
+                    <div class="col-md-4">
+                        <label class="form-label" for="firstName">First name</label>
+                        <input class="form-control" id="firstName" required maxlength="100" th:field="*{firstName}"/>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label" for="middleName">Middle name (optional)</label>
+                        <input class="form-control" id="middleName" maxlength="100" th:field="*{middleName}"/>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label" for="lastName">Last name</label>
+                        <input class="form-control" id="lastName" required maxlength="100" th:field="*{lastName}"/>
+                    </div>
+                </div>
+                <h5 class="mt-4 mb-3">Residential address</h5>
+                <div class="row g-3">
+                    <div class="col-md-4">
+                        <label class="form-label" for="houseNumber">House / plot number</label>
+                        <input class="form-control" id="houseNumber" required maxlength="50" th:field="*{houseNumber}"/>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label" for="road">Road / street</label>
+                        <input class="form-control" id="road" required maxlength="45" th:field="*{road}"/>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label" for="area">Area / township</label>
+                        <input class="form-control" id="area" required maxlength="45" th:field="*{area}"/>
+                    </div>
+                </div>
+                <h5 class="mt-4 mb-3">Required documents</h5>
+                <div class="mb-3">
+                    <label class="form-label" for="nrcFront">NRC front</label>
+                    <input class="form-control" id="nrcFront" name="nrcFront" type="file" accept="image/jpeg,image/png,application/pdf" required/>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label" for="nrcBack">NRC back</label>
+                    <input class="form-control" id="nrcBack" name="nrcBack" type="file" accept="image/jpeg,image/png,application/pdf" required/>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label" for="payslip">Latest payslip</label>
+                    <input class="form-control" id="payslip" name="payslip" type="file" accept="image/jpeg,image/png,application/pdf" required/>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label" for="selfie">Selfie (optional)</label>
+                    <input class="form-control" id="selfie" name="selfie" type="file" accept="image/jpeg,image/png"/>
+                </div>
+                <h5 class="mt-4 mb-3">Create your password</h5>
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label class="form-label" for="password">Password (12–72 characters)</label>
+                        <input class="form-control" id="password" name="password" type="password" minlength="12" maxlength="72" autocomplete="new-password" required/>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label" for="confirmPassword">Confirm password</label>
+                        <input class="form-control" id="confirmPassword" name="confirmPassword" type="password" minlength="12" maxlength="72" autocomplete="new-password" required/>
+                    </div>
+                </div>
+                <div class="alert alert-info mt-4">
+                    Your account will remain inactive while PayKesho reviews your documents. You will be notified when your registration is approved.
+                </div>
+                <button class="btn btn-primary w-100" type="submit">Submit registration</button>
+            </form>
+        </div>
+    </div>
+</div>
+<footer th:replace="fragments/fragments :: js_code"></footer>
+</body>
+</html>

@@ -5,12 +5,25 @@
 
 insert into app.role (uuid, name, description) values
   ('00000000-0000-0000-0000-00000000d001', 'Admin', 'Administrator'),
-  ('00000000-0000-0000-0000-00000000d002', 'SuperAdmin', 'Super administrator');
+  ('00000000-0000-0000-0000-00000000d002', 'SuperAdmin', 'Super administrator'),
+  ('00000000-0000-0000-0000-00000000d003', 'BackOfficeViewer', 'Limited back-office access');
 
 insert into app.users (uuid, email, password, first_name, last_name, enabled, account_non_locked)
 values ('00000000-0000-0000-0000-00000000b001', 'admin@ci.paykesho.test', :pw, 'CI', 'Admin', true, true);
 insert into app.user_roles (user_id, role_id)
 select u.id, r.id from app.users u, app.role r where u.email = 'admin@ci.paykesho.test' and r.name = 'Admin';
+
+insert into app.users (uuid, email, password, first_name, last_name, enabled, account_non_locked)
+values ('00000000-0000-0000-0000-00000000b002', 'superadmin@ci.paykesho.test', :pw, 'CI', 'SuperAdmin', true, true);
+insert into app.user_roles (user_id, role_id)
+select u.id, r.id from app.users u, app.role r
+where u.email = 'superadmin@ci.paykesho.test' and r.name = 'SuperAdmin';
+
+insert into app.users (uuid, email, password, first_name, last_name, enabled, account_non_locked)
+values ('00000000-0000-0000-0000-00000000b003', 'viewer@ci.paykesho.test', :pw, 'CI', 'Viewer', true, true);
+insert into app.user_roles (user_id, role_id)
+select u.id, r.id from app.users u, app.role r
+where u.email = 'viewer@ci.paykesho.test' and r.name = 'BackOfficeViewer';
 
 insert into app.organization_admins (uuid, phone_number, title, name, email, password, enabled, account_non_locked, created_time)
 values ('00000000-0000-0000-0000-00000000a001', '260970000001', 'HR Manager', 'CI Employer Admin', 'employer@ci.paykesho.test', :pw, true, true, now());

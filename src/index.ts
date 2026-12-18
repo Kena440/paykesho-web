@@ -24,6 +24,7 @@ export interface Env {
   LENCO_TEST_MODE?: string;
   PAYKESHO_INTERNAL_TOKEN: string;
   PAYMENT_SERVICE_URL?: string;
+  CLIENT_PORTAL_BASE_URL?: string;
   REMEMBER_ME_KEY?: string;
   GOOGLE_CLIENT_ID?: string;
   GOOGLE_CLIENT_SECRET?: string;
@@ -51,6 +52,7 @@ function paykeshoEnv(env: Env, profile: string): Record<string, string> {
     RATE_LIMITING_ENABLED: env.RATE_LIMITING_ENABLED || "true",
     PAYKESHO_INTERNAL_TOKEN: env.PAYKESHO_INTERNAL_TOKEN || "",
     PAYMENT_SERVICE_URL: env.PAYMENT_SERVICE_URL || "http://localhost:8787/internal/payment",
+    CLIENT_PORTAL_BASE_URL: env.CLIENT_PORTAL_BASE_URL || "",
     // Without a shared key each container signs remember-me cookies with a
     // random per-start key, which silently logs users out on every restart.
     REMEMBER_ME_KEY: env.REMEMBER_ME_KEY || "",

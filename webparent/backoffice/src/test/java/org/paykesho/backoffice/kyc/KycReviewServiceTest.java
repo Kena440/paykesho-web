@@ -33,6 +33,7 @@ class KycReviewServiceTest {
     @Mock EmployeeRecordRepository employeeRecords;
     @Mock PaykeshoReferenceService references;
     @Mock NotificationClient notificationClient;
+    @Mock ClientOnboardingInvitationRepository invitations;
 
     @InjectMocks KycReviewService service;
 
@@ -116,4 +117,20 @@ class KycReviewServiceTest {
         verify(applications).save(app);
         verify(clients).save(app.getClient());
     }
+    @Test
+    void invitedAccountWithoutKycApplicationCannotBeEnabled() {
+        when(applications.findFirstByClient_IdOrderBySubmittedAtDesc(7)).thenReturn(Optional.empty());
+        when(invitations.existsByClient_Id(7)).thenReturn(true);
+
+        assertTrue(service.blocksActivation(7));
+    }
+
+    @Test
+    void legacyAccountWithoutKycOrInvitationIsNotBlockedByKycGuard() {
+        when(applications.findFirstByClient_IdOrderBySubmittedAtDesc(7)).thenReturn(Optional.empty());
+        when(invitations.existsByClient_Id(7)).thenReturn(false);
+
+        assertFalse(service.blocksActivation(7));
+    }
+
 }

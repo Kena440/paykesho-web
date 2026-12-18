@@ -67,8 +67,8 @@ public class WebSecurityConfig extends WebSecurityConfigurerAdapter {
                         // was bounced back to a plain sign-in page without the reason.
                         .antMatchers(HttpMethod.GET, "/login").permitAll()
                         .antMatchers(HttpMethod.GET, "/clients/register", "/clients/verify",
-                                "/business", "/how-it-works", "/faq", "/contact", "/reset-password", "/forgot-password/captcha").permitAll()
-                        .antMatchers(HttpMethod.POST, "/clients/save-client", "/clients/rest/check-client", "/forgot-password", "/reset-password-action").permitAll()
+                                "/business", "/how-it-works", "/faq", "/contact", "/reset-password", "/forgot-password/captcha", "/clients/onboarding").permitAll()
+                        .antMatchers(HttpMethod.POST, "/clients/save-client", "/clients/rest/check-client", "/clients/onboarding", "/forgot-password", "/reset-password-action").permitAll()
                         .antMatchers("/actuator/health/**").permitAll()
                         .antMatchers("/clients/dashboard", "/vouchers/**", "/transactions/**").authenticated()
                         .anyRequest().authenticated()

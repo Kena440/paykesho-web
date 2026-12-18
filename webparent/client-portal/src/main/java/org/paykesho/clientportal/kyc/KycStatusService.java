@@ -11,9 +11,12 @@ import java.util.Optional;
 public class KycStatusService {
 
     private final ClientKycApplicationRepository applications;
+    private final ClientOnboardingInvitationRepository invitations;
 
-    public KycStatusService(ClientKycApplicationRepository applications) {
+    public KycStatusService(ClientKycApplicationRepository applications,
+                            ClientOnboardingInvitationRepository invitations) {
         this.applications = applications;
+        this.invitations = invitations;
     }
 
     public Optional<KycStatus> latestStatus(Integer clientId) {
@@ -22,11 +25,14 @@ public class KycStatusService {
     }
 
     /**
-     * True if the client may be active: their latest KYC application is approved,
-     * or they have none (accounts created before KYC review existed).
+     * True if the latest KYC application is approved. Accounts with no KYC
+     * application remain compatible only when they were not created by the
+     * administrator-invitation flow.
      */
     public boolean isCleared(Integer clientId) {
-        return latestStatus(clientId).map(s -> s == KycStatus.APPROVED).orElse(true);
+        Optional<KycStatus> status = latestStatus(clientId);
+        if (status.isPresent()) return status.get() == KycStatus.APPROVED;
+        return !invitations.existsByClient_Id(clientId);
     }
 
     /** Message for a client whose account is not active because of KYC review, or null. */
