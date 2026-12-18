@@ -14,6 +14,8 @@ import org.paykesho.backoffice.user.fileHandlers.UserPDFExporter;
 import org.paykesho.backoffice.user.service.UserService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
@@ -23,6 +25,7 @@ import javax.servlet.http.HttpServletResponse;
 import javax.transaction.Transactional;
 import java.io.IOException;
 import java.util.List;
+import java.util.stream.Collectors;
 // import java.util.Objects; // Unused import
 
 @Controller
@@ -46,7 +49,7 @@ public class UserController {
     public String newUser(Model model) {
         String pageTitle = "New User";
         User user = new User();
-        List<Role> roleList = userService.listRoles();
+        List<Role> roleList = visibleRoles();
 
         user.setEnabled(true);
         user.setAccountNonLocked(true);
@@ -74,11 +77,21 @@ public class UserController {
                 if (existingUser == null) {
                     throw new PaykeshoError("User not found");
                 }
+                if (existingUser.hasRole("SuperAdmin") && !isCurrentUserSuperAdmin()) {
+                    redirectAttributes.addFlashAttribute(Constants.ERROR,
+                            "Only a SuperAdmin can modify another SuperAdmin account.");
+                    return "redirect:/users";
+                }
+                // An empty password means preserve the existing password. UserService handles that safely.
+                if (user.getPassword() == null) {
+                    user.setPassword("");
+                }
+            }
 
-                // Preserve important fields during update
-                // user.setRegistrationDate(existingUser.getRegistrationDate());
-                // user.setRole(existingUser.getRole());
-                user.setPassword(existingUser.getPassword()); // Ensure password isn't reset unintentionally
+            if (!isCurrentUserSuperAdmin() && includesSuperAdminRole(user)) {
+                redirectAttributes.addFlashAttribute(Constants.ERROR,
+                        "Only a SuperAdmin can assign the SuperAdmin role.");
+                return "redirect:/users";
             }
 
             // Handle image upload (if provided)
@@ -131,6 +144,23 @@ public class UserController {
         return getRedirectURLtoAffectedUser(user);
     }
 
+    private List<Role> visibleRoles() {
+        return userService.listRoles().stream()
+                .filter(role -> isCurrentUserSuperAdmin() || !"SuperAdmin".equalsIgnoreCase(role.getName()))
+                .collect(Collectors.toList());
+    }
+
+    private boolean isCurrentUserSuperAdmin() {
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        return authentication != null && authentication.getAuthorities().stream()
+                .anyMatch(authority -> "SuperAdmin".equalsIgnoreCase(authority.getAuthority()));
+    }
+
+    private boolean includesSuperAdminRole(User user) {
+        return user.getRoles() != null && user.getRoles().stream()
+                .anyMatch(role -> role != null && "SuperAdmin".equalsIgnoreCase(role.getName()));
+    }
+
     private boolean isValidImageType(MultipartFile file) {
         String contentType = file.getContentType();
         return contentType != null && (contentType.equals("image/jpeg") || contentType.equals("image/png"));
@@ -153,7 +183,12 @@ public class UserController {
 
         try {
             User user = userService.getUserByUuid(uuid);
-            List<Role> roleList = userService.listRoles();
+            if (user.hasRole("SuperAdmin") && !isCurrentUserSuperAdmin()) {
+                redirectAttributes.addFlashAttribute(Constants.ERROR,
+                        "Only a SuperAdmin can modify another SuperAdmin account.");
+                return Constants.REDIRECT_TO_USERS;
+            }
+            List<Role> roleList = visibleRoles();
 
             model.addAttribute("user", user);
             model.addAttribute("roleList", roleList);
@@ -176,6 +211,11 @@ public class UserController {
 
         try {
             User user = userService.getUserByUuid(uuid);
+            if (user.hasRole("SuperAdmin") && !isCurrentUserSuperAdmin()) {
+                redirectAttributes.addFlashAttribute(Constants.ERROR,
+                        "Only a SuperAdmin can change another SuperAdmin account's status.");
+                return Constants.REDIRECT_TO_USERS;
+            }
             userService.updateUserStatusByUuid(uuid, enabled);
             String status = enabled ? "enabled" : "has been disabled";
             String operationMSG = user.getFirstName() + " has been " + status;

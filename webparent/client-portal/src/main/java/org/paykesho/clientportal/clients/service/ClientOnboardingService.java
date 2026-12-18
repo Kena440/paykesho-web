@@ -85,8 +85,8 @@ public class ClientOnboardingService {
         }
 
         Map<KycDocumentType, byte[]> files = readDocuments(uploads);
-        String fullName = first + (blank(middle) ? "" : " " + middle) + " " + last;
-        client.setName(fullName);
+        // Keep the canonical employer staff-list name on the client record.
+        // The employee-entered names are stored on the KYC application and reviewed separately.
         client.setAddress(house + ", " + road + ", " + area);
         client.setPassword(passwordEncoder.encode(password));
         client.setEnabled(false);

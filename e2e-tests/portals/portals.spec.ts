@@ -74,6 +74,86 @@ test('sign-in pages link to the other portals', async ({ page }) => {
   }
 });
 
+
+test('employer and merchant sign-up URLs route to their supported login pages', async ({ page }) => {
+  for (const [path, loginPath] of [
+    ['/employer/sign-up', '/employer/login'],
+    ['/merchant/sign-up', '/merchant/login'],
+  ]) {
+    const response = await page.goto(path);
+    expect(response?.status()).toBe(200);
+    expect(new URL(page.url()).pathname).toBe(loginPath);
+    await expect(page.locator('input[name="email"]').first()).toBeVisible();
+    await expect(page.locator('input[name="password"]').first()).toBeVisible();
+  }
+});
+
+test('non-admin back-office users cannot manage users, employers or merchants', async ({ page }) => {
+  await signIn(page, backOffice, undefined, 'viewer@ci.paykesho.test');
+  for (const path of ['/admin/users/new', '/admin/organizations/new', '/admin/merchants/new']) {
+    const response = await page.request.get(path, { maxRedirects: 0 });
+    expect(response.status(), path).toBe(403);
+  }
+});
+
+test('an Admin can create another Admin account and the new account can sign in', async ({ page }) => {
+  const email = 'additional.admin@ci.paykesho.test';
+  const password = 'Another-Admin-2026';
+  await signIn(page, backOffice);
+  await page.goto('/admin/users/new');
+  await page.locator('#first_name').fill('Additional');
+  await page.locator('#last_name').fill('Administrator');
+  await page.locator('#email').fill(email);
+  await page.locator('input[name="password"]').fill(password);
+  const adminRole = page.locator('label').filter({ hasText: /^Admin\\s*-/ }).locator('input[name="roles"]');
+  await adminRole.check();
+  await page.locator('form[action$="/users/save"] button[type="submit"]').click();
+  await page.waitForURL(/\\/admin\\/users$/);
+  await expect(page.locator('body')).toContainText(email);
+
+  await page.context().clearCookies();
+  await signIn(page, backOffice, password, email);
+  await expect(page).toHaveURL(backOffice.landing);
+});
+
+test('an Admin cannot assign SuperAdmin, even with a forged form submission', async ({ page }) => {
+  const browser = page.context().browser();
+  if (!browser) throw new Error('Playwright browser context is unavailable');
+  const superContext = await browser.newContext();
+  const superPage = await superContext.newPage();
+  await signIn(superPage, backOffice, undefined, 'superadmin@ci.paykesho.test');
+  await superPage.goto('/admin/users/new');
+  const roleId = await superPage.locator('label').filter({ hasText: 'SuperAdmin' })
+    .locator('input[name="roles"]').first().getAttribute('value');
+  expect(roleId).toBeTruthy();
+  await superContext.close();
+
+  await signIn(page, backOffice);
+  await page.goto('/admin/users/new');
+  await expect(page.locator('label').filter({ hasText: 'SuperAdmin' })).toHaveCount(0);
+  const csrf = await page.locator('input[name="_csrf"]').first().getAttribute('value');
+  expect(csrf).toBeTruthy();
+  const email = 'privilege.escalation@ci.paykesho.test';
+  const response = await page.request.post('/admin/users/save', {
+    maxRedirects: 0,
+    form: {
+      _csrf: csrf!,
+      firstName: 'Privilege',
+      lastName: 'Escalation',
+      email,
+      password: 'Another-Admin-2026',
+      enabled: 'true',
+      accountNonLocked: 'true',
+      roles: roleId!,
+    },
+  });
+  expect(response.status()).toBe(302);
+  const usersPage = await page.request.get('/admin/users');
+  const html = await usersPage.text();
+  expect(html).not.toContain(email);
+  expect(html).toContain('Only a SuperAdmin can assign the SuperAdmin role.');
+});
+
 test('legacy unauthenticated payment endpoints stay unreachable', async ({ request }) => {
   const res = await request.get('/internal/payment/rest/api/payments');
   expect(res.status()).toBe(404);

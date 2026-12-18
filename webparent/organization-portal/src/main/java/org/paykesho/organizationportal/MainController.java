@@ -142,15 +142,8 @@ public class MainController {
     }
 
     @GetMapping("/sign-up")
-    public String viewSignUpPage(Model model) {
-        try {
-            logger.debug("Loading sign-up page");
-            return "register/signup_home";
-        } catch (Exception ex) {
-            logger.error("Error loading sign-up page: {}", ex.getMessage(), ex);
-            model.addAttribute("errorMessage", "Failed to load sign-up page. Please try again later.");
-            return "error/500";
-        }
+    public String viewSignUpPage() {
+        return "redirect:/login";
     }
 
     @GetMapping("/api/dashboard/clients")

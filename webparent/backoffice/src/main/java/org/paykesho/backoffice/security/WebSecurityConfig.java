@@ -89,6 +89,9 @@ public class WebSecurityConfig extends WebSecurityConfigurerAdapter {
                         .antMatchers("/actuator/**").hasAnyAuthority(ROLE_ADMIN, ROLE_SUPERADMIN)
                         .antMatchers("/facilities/save").hasAnyAuthority(ROLE_ADMIN, ROLE_SUPERADMIN)
                         .antMatchers("/kyc", "/kyc/**").hasAnyAuthority(ROLE_ADMIN, ROLE_SUPERADMIN)
+                        .antMatchers("/users/**", "/organizations/**", "/merchants/**",
+                                "/merchant-admin/**", "/organization-admin/**")
+                                .hasAnyAuthority(ROLE_ADMIN, ROLE_SUPERADMIN)
                         .antMatchers("/clients/create", "/clients/create/**").hasAnyAuthority(ROLE_ADMIN, ROLE_SUPERADMIN)
                         .anyRequest().authenticated()
                 )
