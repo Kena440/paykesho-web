@@ -35,6 +35,8 @@
                                 <h6 class="card-subtitle text-muted">A list of recorded users.</h6>
                             </div>
                             <div class="card-body">
+                                <div class="alert alert-danger" role="alert" th:if="${error}" th:text="${error}"></div>
+                                <div class="alert alert-success" role="alert" th:if="${message}" th:text="${message}"></div>
                                 <table class="table table-striped w-100" id="datatables-responsive">
                                     <thead>
                                     <tr>
